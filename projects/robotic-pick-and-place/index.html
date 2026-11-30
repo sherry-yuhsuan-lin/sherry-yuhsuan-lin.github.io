@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Sherry Lin — Robotics at UPenn, former AI engineer at TSMC. Projects in robot perception, manipulation, and machine learning."><title>Autonomous Pick-and-Place with Motion Tracking | Sherry Lin</title><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../styles.css"></head><body id="top"><a class="skip" href="#main">Skip to content</a><div class="shell"><header class="site-header"><a class="wordmark" href="../../index.html">SHERRY LIN</a><nav aria-label="Main navigation"><a href="../../index.html">About</a><a href="../../projects.html" aria-current="page">Projects</a><a href="../../resume.html">Resume</a><a href="https://medium.com/@sherry.yuhsuan.lin" target="_blank" rel="noopener noreferrer">Blog</a></nav></header><main id="main" class="project-story">
+<p class="project-term"><time datetime="2026-11">Nov 2026</time></p>
+    <h1>Autonomous Pick-and-Place with Motion Tracking</h1>
+<div class="project-tags"><span>Robotic Manipulation</span><span>Motion Planning</span><span>Franka Panda</span><span>ROS</span><span>Gazebo</span><span>Python</span></div>
+<p class="lead">For our team project in MEAM5200 Introduction to Robotics at Penn, I built my own pick-and-place system for a Franka Panda arm. The hardest part was catching a moving block. The arm had to predict where the block would be by the time the gripper closed.</p>
+<figure class="demo-figure"><video controls playsinline preload="metadata" poster="media/poster.jpg" aria-label="Simulation demo of static and dynamic block stacking"><source src="media/demo.mp4" type="video/mp4">Your browser does not support embedded video. <a href="media/demo.mp4">Download the demo.</a></video><figcaption>The arm stacks a stationary block, then intercepts a moving block on the turntable. Shown at 2× speed in Gazebo.</figcaption></figure>
+<section class="story"><h2>How it works</h2>
+<p>The course provided an AprilTag detector. My system takes the block poses it reports, transforms them into the robot’s base frame, and plans either a stationary pick or a timed interception. After each placement, it checks the stack before choosing the next block.</p>
+<figure class="architecture-diagram"><img src="media/system-architecture.svg" alt="Task planning, perception, static and dynamic planning, shared planning with FK/IK, execution via ROS, and verification feedback." width="700" height="490"></figure>
+<p class="tools"><strong>Tools</strong> Franka Panda · Python · ROS · Gazebo</p>
+</section>
+<section class="story"><h2>Insights</h2>
+<h3>When a block slips on the turntable</h3>
+<figure class="module-diagram"><img src="media/perception-module.svg" alt="Camera detections transform to robot coordinates, then static pose estimation or dynamic motion estimation." width="640" height="300"></figure>
+<p><strong>Detection latency.</strong> I noticed that the latest detection did not always reflect the block's current position. I estimated the delay and compensated for it when predicting the grasp position.</p>
+<p><strong>Block slippage.</strong> I initially assumed that every block moved with the turntable, but some blocks slipped or changed orientation. I updated the motion estimate using recent observations of each target and rejected unstable targets before grasping.</p>
+<h3>Arriving before the block</h3>
+<p>I chose waypoint-based planning to find a feasible path quickly. Inverse kinematics and collision checks help the robot move around the existing stack without knocking it over.</p>
+<p>I first check which blocks the arm can reach in time, then plan a grasp for the most promising target.</p>
+<p>I estimate how long it takes the arm to move and the gripper to get ready. The robot moves into the interception pose before the block arrives, updates the predicted grasp timing when possible, and lifts the block immediately after closing the gripper.</p>
+<figure class="module-diagram"><img src="media/motion-planning.svg" alt="Timed interception: rank candidates, plan interception pose and timing, arrive early, close as the block arrives and lift." width="640" height="350"></figure>
+<h3>Recovering after a missed grasp</h3>
+<p>The goal is to build the stack as high as possible. I start with the static blocks to build a stable base, then catch a dynamic block from the turntable. After each placement, the system checks the stack before moving on. If something goes wrong, it tries to recover at the current stage. In demo mode, the base consists of one static block instead of three.</p>
+<figure class="module-diagram"><img src="media/task-strategy.svg" alt="Task sequence with static stacking loop, dynamic catch and placement, recovery retries, and safe stop." width="700" height="510"></figure>
+<p>For example, the robot can re-observe after a missed grasp, regrasp an off-center block, or correct a misplaced block. In demo mode, it can also attempt to restack a fallen block if it can identify it safely.</p>
+<p>If the arm loses track of the block or cannot find a safe recovery path, it stops.</p>
+</section>
+<section class="story"><h2>Future work</h2>
+<p>In our first hardware tests, the physical arm sometimes missed grasps that worked in Gazebo. I’d start by testing grip force and contact friction on stationary blocks, then check how accurately the arm times a grasp on the turntable.</p>
+</section>
+</main>
+</div></body></html>
