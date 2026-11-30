@@ -92,3 +92,5 @@ nav a[aria-current]{color:var(--ink);border-color:#e8ae45}
 @media (max-width: 620px) {
   .workshop-feature { grid-template-columns: 1fr; gap: 16px; }
 }
+
+.role + .bio { margin-top: 20px; }
